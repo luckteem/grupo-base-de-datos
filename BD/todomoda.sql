@@ -1,16 +1,9 @@
--- Base de datos TODOMODA (16 tablas: usuarios + 15 de categorías)
--- Importar desde phpMyAdmin (pestaña Importar) o desde la consola: mysql -u root < todomoda.sql
---
--- catalogo_general es la tabla "padre": tiene una fila por cada subcatálogo.
--- Cada subcatálogo (biyuteria, accesorios_pelo, etc.) tiene dos claves foráneas:
---   id_catalogo -> catalogo_general(id)
---   id_etiqueta -> etiquetas_caracteristicas(id)
--- El precio y el stock están en cada subcatálogo, no en el catálogo general.
-
+-- Base de datos TODOMODA - Nivel Principiante (SQL básico y directo)
 CREATE DATABASE IF NOT EXISTS todomoda CHARACTER SET utf8mb4;
 USE todomoda;
 
--- Primero se borran las tablas hijas y después las tablas padre
+DROP TABLE IF EXISTS compras;
+DROP TABLE IF EXISTS carrito;
 DROP TABLE IF EXISTS accesorios;
 DROP TABLE IF EXISTS seccion_infantil;
 DROP TABLE IF EXISTS carteras_mochilas;
@@ -34,33 +27,34 @@ CREATE TABLE usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL
-) ENGINE=InnoDB;
+    password VARCHAR(255) NOT NULL,
+    rol VARCHAR(20) NOT NULL DEFAULT 'cliente'
+);
 
 CREATE TABLE catalogo_general (
     id INT AUTO_INCREMENT PRIMARY KEY,
     subcategoria VARCHAR(100),
     archivo VARCHAR(100)
-) ENGINE=InnoDB;
+);
 
 CREATE TABLE etiquetas_caracteristicas (
     id INT AUTO_INCREMENT PRIMARY KEY,
     hashtag VARCHAR(50)
-) ENGINE=InnoDB;
+);
 
 CREATE TABLE marcas_colaboracion (
     id INT AUTO_INCREMENT PRIMARY KEY,
     marca VARCHAR(100),
     coleccion VARCHAR(100)
-) ENGINE=InnoDB;
+);
 
 CREATE TABLE sugerencias_regalo (
     id INT AUTO_INCREMENT PRIMARY KEY,
     para_quien VARCHAR(100),
     idea VARCHAR(100)
-) ENGINE=InnoDB;
+);
 
--- ---------- Subcatálogos (tablas hijas, todas con FK) ----------
+-- ---------- Subcatálogos ----------
 
 CREATE TABLE accesorios (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -72,7 +66,7 @@ CREATE TABLE accesorios (
     stock INT,
     FOREIGN KEY (id_catalogo) REFERENCES catalogo_general(id),
     FOREIGN KEY (id_etiqueta) REFERENCES etiquetas_caracteristicas(id)
-) ENGINE=InnoDB;
+);
 
 CREATE TABLE seccion_infantil (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -84,7 +78,7 @@ CREATE TABLE seccion_infantil (
     stock INT,
     FOREIGN KEY (id_catalogo) REFERENCES catalogo_general(id),
     FOREIGN KEY (id_etiqueta) REFERENCES etiquetas_caracteristicas(id)
-) ENGINE=InnoDB;
+);
 
 CREATE TABLE carteras_mochilas (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -95,7 +89,7 @@ CREATE TABLE carteras_mochilas (
     stock INT,
     FOREIGN KEY (id_catalogo) REFERENCES catalogo_general(id),
     FOREIGN KEY (id_etiqueta) REFERENCES etiquetas_caracteristicas(id)
-) ENGINE=InnoDB;
+);
 
 CREATE TABLE biyuteria (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -107,7 +101,7 @@ CREATE TABLE biyuteria (
     stock INT,
     FOREIGN KEY (id_catalogo) REFERENCES catalogo_general(id),
     FOREIGN KEY (id_etiqueta) REFERENCES etiquetas_caracteristicas(id)
-) ENGINE=InnoDB;
+);
 
 CREATE TABLE accesorios_pelo (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -118,7 +112,7 @@ CREATE TABLE accesorios_pelo (
     stock INT,
     FOREIGN KEY (id_catalogo) REFERENCES catalogo_general(id),
     FOREIGN KEY (id_etiqueta) REFERENCES etiquetas_caracteristicas(id)
-) ENGINE=InnoDB;
+);
 
 CREATE TABLE cinturones (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -131,7 +125,7 @@ CREATE TABLE cinturones (
     stock INT,
     FOREIGN KEY (id_catalogo) REFERENCES catalogo_general(id),
     FOREIGN KEY (id_etiqueta) REFERENCES etiquetas_caracteristicas(id)
-) ENGINE=InnoDB;
+);
 
 CREATE TABLE make_up (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -142,7 +136,7 @@ CREATE TABLE make_up (
     stock INT,
     FOREIGN KEY (id_catalogo) REFERENCES catalogo_general(id),
     FOREIGN KEY (id_etiqueta) REFERENCES etiquetas_caracteristicas(id)
-) ENGINE=InnoDB;
+);
 
 CREATE TABLE fragancia_kbeauty_selfcare (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -154,7 +148,7 @@ CREATE TABLE fragancia_kbeauty_selfcare (
     stock INT,
     FOREIGN KEY (id_catalogo) REFERENCES catalogo_general(id),
     FOREIGN KEY (id_etiqueta) REFERENCES etiquetas_caracteristicas(id)
-) ENGINE=InnoDB;
+);
 
 CREATE TABLE papeleria_libro_giftcard (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -166,7 +160,7 @@ CREATE TABLE papeleria_libro_giftcard (
     stock INT,
     FOREIGN KEY (id_catalogo) REFERENCES catalogo_general(id),
     FOREIGN KEY (id_etiqueta) REFERENCES etiquetas_caracteristicas(id)
-) ENGINE=InnoDB;
+);
 
 CREATE TABLE invierno_botellas_loncheras (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -178,7 +172,7 @@ CREATE TABLE invierno_botellas_loncheras (
     stock INT,
     FOREIGN KEY (id_catalogo) REFERENCES catalogo_general(id),
     FOREIGN KEY (id_etiqueta) REFERENCES etiquetas_caracteristicas(id)
-) ENGINE=InnoDB;
+);
 
 CREATE TABLE peluches_tazas (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -190,11 +184,46 @@ CREATE TABLE peluches_tazas (
     stock INT,
     FOREIGN KEY (id_catalogo) REFERENCES catalogo_general(id),
     FOREIGN KEY (id_etiqueta) REFERENCES etiquetas_caracteristicas(id)
-) ENGINE=InnoDB;
+);
 
--- ---------- Datos: tablas padre ----------
+-- ---------- TABLA CARRITO (SIN id autoincremental, exactamente como el ejemplo del profe) ----------
+CREATE TABLE carrito (
+    id INT NOT NULL,
+    id_cliente INT NOT NULL,
+    tabla_producto VARCHAR(60) NOT NULL,
+    id_producto INT NOT NULL,
+    nombre_producto VARCHAR(150) NOT NULL,
+    marca_detalle VARCHAR(100) NOT NULL,
+    precio_unitario INT NOT NULL,
+    cantidad INT NOT NULL DEFAULT 1,
+    fecha_agregado DATETIME NOT NULL,
+    PRIMARY KEY (id, id_cliente, tabla_producto, id_producto),
+    FOREIGN KEY (id_cliente) REFERENCES usuarios(id)
+);
 
--- El id de cada fila es el que usan los subcatálogos en id_catalogo
+-- ---------- TABLA COMPRAS (todos los productos comprados juntos bajo el mismo id_compra) ----------
+CREATE TABLE compras (
+    id_compra INT NOT NULL,
+    id_cliente INT NOT NULL,
+    tabla_producto VARCHAR(60) NOT NULL,
+    id_producto INT NOT NULL,
+    nombre_producto VARCHAR(150) NOT NULL,
+    marca_detalle VARCHAR(100) NOT NULL,
+    precio_unitario INT NOT NULL,
+    cantidad INT NOT NULL,
+    subtotal INT NOT NULL,
+    fecha_compra DATETIME NOT NULL,
+    PRIMARY KEY (id_compra, id_cliente, tabla_producto, id_producto),
+    FOREIGN KEY (id_cliente) REFERENCES usuarios(id)
+);
+
+-- ---------- Datos iniciales ----------
+
+INSERT INTO usuarios (nombre, email, password, rol) VALUES
+    ('Cliente Demo', 'cliente@todomoda.com', 'cliente123', 'cliente'),
+    ('Admin TODOMODA', 'admin@todomoda.com', 'admin123', 'admin'),
+    ('Maria', 'maria@todomoda.com', 'maria123', 'cliente');
+
 INSERT INTO catalogo_general (subcategoria, archivo) VALUES
     ('Accesorios', 'accesorios.php'),
     ('Sección Infantil', 'seccion_infantil.php'),
@@ -208,8 +237,6 @@ INSERT INTO catalogo_general (subcategoria, archivo) VALUES
     ('Invierno, Botellas y Loncheras', 'invierno_botellas_loncheras.php'),
     ('Peluches y Tazas', 'peluches_tazas.php');
 
--- Ids de las etiquetas: 1 #Y2K, 2 #Coquette, 3 #Soft Girl, 4 #Kawaii,
--- 5 #Aesthetic, 6 #Minimalista, 7 #Regalo, 8 #Escuela
 INSERT INTO etiquetas_caracteristicas (hashtag) VALUES
     ('#Y2K'),
     ('#Coquette'),
@@ -235,8 +262,6 @@ INSERT INTO sugerencias_regalo (para_quien, idea) VALUES
     ('Mamá', 'Crema de manos'),
     ('Prima', 'Gift Card'),
     ('Mejor amiga', 'Set de anillos');
-
--- ---------- Datos: subcatálogos (id_catalogo, id_etiqueta, ...) ----------
 
 INSERT INTO accesorios (id_catalogo, id_etiqueta, tipo, color, precio, stock) VALUES
     (1, 5, 'Cinturón', 'Negro', 4500, 12),
@@ -344,3 +369,113 @@ INSERT INTO peluches_tazas (id_catalogo, id_etiqueta, producto, personaje, preci
     (11, 2, 'Peluche', 'Hello Kitty', 13500, 10),
     (11, 4, 'Taza', 'Stitch', 6800, 12),
     (11, 3, 'Peluche', 'My Melody', 12800, 7);
+
+-- ---------- STORED PROCEDURES SENCILLOS (solo INSERT, UPDATE, DELETE y SELECT básicos) ----------
+
+DELIMITER $$
+
+DROP PROCEDURE IF EXISTS sp_agregar_al_carrito$$
+CREATE PROCEDURE sp_agregar_al_carrito(
+    IN p_id INT,
+    IN p_id_cliente INT,
+    IN p_tabla_producto VARCHAR(60),
+    IN p_id_producto INT,
+    IN p_nombre_producto VARCHAR(150),
+    IN p_marca_detalle VARCHAR(100),
+    IN p_precio_unitario INT,
+    IN p_cantidad INT
+)
+BEGIN
+    DECLARE v_cantidad_actual INT DEFAULT 0;
+
+    SELECT cantidad INTO v_cantidad_actual
+    FROM carrito
+    WHERE id = p_id
+      AND id_cliente = p_id_cliente
+      AND tabla_producto = p_tabla_producto
+      AND id_producto = p_id_producto;
+
+    IF v_cantidad_actual > 0 THEN
+        UPDATE carrito
+        SET cantidad = v_cantidad_actual + p_cantidad,
+            fecha_agregado = NOW()
+        WHERE id = p_id
+          AND id_cliente = p_id_cliente
+          AND tabla_producto = p_tabla_producto
+          AND id_producto = p_id_producto;
+    ELSE
+        INSERT INTO carrito (
+            id,
+            id_cliente,
+            tabla_producto,
+            id_producto,
+            nombre_producto,
+            marca_detalle,
+            precio_unitario,
+            cantidad,
+            fecha_agregado
+        )
+        VALUES (
+            p_id,
+            p_id_cliente,
+            p_tabla_producto,
+            p_id_producto,
+            p_nombre_producto,
+            p_marca_detalle,
+            p_precio_unitario,
+            p_cantidad,
+            NOW()
+        );
+    END IF;
+END$$
+
+DROP PROCEDURE IF EXISTS sp_confirmar_compra$$
+CREATE PROCEDURE sp_confirmar_compra(
+    IN p_id_carrito INT,
+    IN p_id_cliente INT
+)
+BEGIN
+    DECLARE v_nueva_compra INT DEFAULT 1;
+
+    -- 1. Calculamos el siguiente número de compra (1, 2, 3...)
+    SELECT COALESCE(MAX(id_compra), 0) + 1
+    INTO v_nueva_compra
+    FROM compras;
+
+    -- 2. Pasamos todas las filas del carrito a la tabla compras con el mismo id_compra
+    INSERT INTO compras (
+        id_compra,
+        id_cliente,
+        tabla_producto,
+        id_producto,
+        nombre_producto,
+        marca_detalle,
+        precio_unitario,
+        cantidad,
+        subtotal,
+        fecha_compra
+    )
+    SELECT
+        v_nueva_compra,
+        id_cliente,
+        tabla_producto,
+        id_producto,
+        nombre_producto,
+        marca_detalle,
+        precio_unitario,
+        cantidad,
+        (precio_unitario * cantidad),
+        NOW()
+    FROM carrito
+    WHERE id = p_id_carrito
+      AND id_cliente = p_id_cliente;
+
+    -- 3. Borramos esos productos del carrito
+    DELETE FROM carrito
+    WHERE id = p_id_carrito
+      AND id_cliente = p_id_cliente;
+
+    SELECT v_nueva_compra AS id_compra;
+END$$
+
+DELIMITER ;

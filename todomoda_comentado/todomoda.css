@@ -1,0 +1,134 @@
+/* elige a qué elementos se aplica el estilo */
+body {
+/* fondo */
+    background-color: #ffe6f2;
+/* letra */
+    font-family: Arial, sans-serif;
+/* color del texto */
+    color: #2b1420;
+/* fin del bloque */
+}
+
+/* elige a qué elementos se aplica el estilo */
+.navbar-todomoda,
+/* elige a qué elementos se aplica el estilo */
+.footer-todomoda {
+/* fondo */
+    background-color: #ff69b4;
+/* fin del bloque */
+}
+
+/* elige a qué elementos se aplica el estilo */
+.navbar-todomoda .navbar-brand,
+/* elige a qué elementos se aplica el estilo */
+.navbar-todomoda .nav-link {
+/* color del texto */
+    color: #ffffff !important;
+/* fin del bloque */
+}
+
+/* elige a qué elementos se aplica el estilo */
+.navbar-todomoda .nav-link:hover {
+/* estilo del texto */
+    text-decoration: underline;
+/* fin del bloque */
+}
+
+/* elige a qué elementos se aplica el estilo */
+.portada {
+/* fondo */
+    background: linear-gradient(135deg, #ff69b4, #ff99cc);
+/* fin del bloque */
+}
+
+/* elige a qué elementos se aplica el estilo */
+.titulo {
+/* color del texto */
+    color: #d63384;
+/* letra */
+    font-weight: bold;
+/* espacio exterior */
+    margin-bottom: 20px;
+/* estilo del texto */
+    text-align: center;
+/* fin del bloque */
+}
+
+/* elige a qué elementos se aplica el estilo */
+.card-todomoda {
+/* borde */
+    border: 1px solid #f7a8ce;
+/* borde */
+    border-radius: 10px;
+/* fondo */
+    background-color: #fff8fc;
+/* animación suave */
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+/* fin del bloque */
+}
+
+/* elige a qué elementos se aplica el estilo */
+.card-todomoda:hover {
+/* mueve el elemento */
+    transform: translateY(-3px);
+/* sombra */
+    box-shadow: 0 6px 14px rgba(214, 51, 132, 0.18);
+/* fin del bloque */
+}
+
+/* elige a qué elementos se aplica el estilo */
+.card-todomoda .card-title {
+/* color del texto */
+    color: #c2186b;
+/* fin del bloque */
+}
+
+/* elige a qué elementos se aplica el estilo */
+.btn-todomoda {
+/* fondo */
+    background-color: #ff69b4;
+/* color del texto */
+    color: #ffffff;
+/* borde */
+    border: none;
+/* fin del bloque */
+}
+
+/* elige a qué elementos se aplica el estilo */
+.btn-todomoda:hover {
+/* fondo */
+    background-color: #e0529a;
+/* color del texto */
+    color: #ffffff;
+/* fin del bloque */
+}
+
+/* elige a qué elementos se aplica el estilo */
+.etiqueta {
+/* propiedad de diseño */
+    display: inline-block;
+/* fondo */
+    background-color: #ffd1e8;
+/* color del texto */
+    color: #9e1758;
+/* propiedad de diseño */
+    padding: 3px 8px;
+/* borde */
+    border-radius: 12px;
+/* letra */
+    font-size: 0.85em;
+/* letra */
+    font-weight: bold;
+/* fin del bloque */
+}
+
+/* elige a qué elementos se aplica el estilo */
+.icono {
+/* propiedad de diseño */
+    max-width: 110px;
+/* propiedad de diseño */
+    max-height: 110px;
+/* borde */
+    border-radius: 10px;
+/* fin del bloque */
+}

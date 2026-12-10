@@ -1,0 +1,120 @@
+/* GUÍA DE LECTURA: Define los colores, tamaños, espacios y efectos visuales propios de la tienda. */
+/* Estilos para body: las reglas siguientes controlan su apariencia. */
+body {
+    /* Define el color de fondo. */
+    background-color: #ffe6f2;
+    /* Selecciona la tipografía. */
+    font-family: Arial, sans-serif;
+    /* Define el color del texto. */
+    color: #2b1420;
+}
+
+.navbar-todomoda,
+/* Estilos para .footer-todomoda: las reglas siguientes controlan su apariencia. */
+.footer-todomoda {
+    /* Define el color de fondo. */
+    background-color: #ff69b4;
+}
+
+.navbar-todomoda .navbar-brand,
+/* Estilos para .navbar-todomoda .nav-link: las reglas siguientes controlan su apariencia. */
+.navbar-todomoda .nav-link {
+    /* Define el color del texto. */
+    color: #ffffff !important;
+}
+
+/* Estilos para .navbar-todomoda .nav-link:hover: las reglas siguientes controlan su apariencia. */
+.navbar-todomoda .nav-link:hover {
+    /* Controla la decoración del texto. */
+    text-decoration: underline;
+}
+
+/* Estilos para .portada: las reglas siguientes controlan su apariencia. */
+.portada {
+    /* Define el fondo o degradado. */
+    background: linear-gradient(135deg, #ff69b4, #ff99cc);
+}
+
+/* Estilos para .titulo: las reglas siguientes controlan su apariencia. */
+.titulo {
+    /* Define el color del texto. */
+    color: #d63384;
+    /* Define el grosor de la letra. */
+    font-weight: bold;
+    /* Agrega espacio debajo del elemento. */
+    margin-bottom: 20px;
+    /* Alinea el texto. */
+    text-align: center;
+}
+
+/* Estilos para .card-todomoda: las reglas siguientes controlan su apariencia. */
+.card-todomoda {
+    /* Define el borde. */
+    border: 1px solid #f7a8ce;
+    /* Redondea las esquinas. */
+    border-radius: 10px;
+    /* Define el color de fondo. */
+    background-color: #fff8fc;
+    /* Suaviza los cambios visuales. */
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Estilos para .card-todomoda:hover: las reglas siguientes controlan su apariencia. */
+.card-todomoda:hover {
+    /* Aplica una transformación visual. */
+    transform: translateY(-3px);
+    /* Agrega una sombra. */
+    box-shadow: 0 6px 14px rgba(214, 51, 132, 0.18);
+}
+
+/* Estilos para .card-todomoda .card-title: las reglas siguientes controlan su apariencia. */
+.card-todomoda .card-title {
+    /* Define el color del texto. */
+    color: #c2186b;
+}
+
+/* Estilos para .btn-todomoda: las reglas siguientes controlan su apariencia. */
+.btn-todomoda {
+    /* Define el color de fondo. */
+    background-color: #ff69b4;
+    /* Define el color del texto. */
+    color: #ffffff;
+    /* Define el borde. */
+    border: none;
+}
+
+/* Estilos para .btn-todomoda:hover: las reglas siguientes controlan su apariencia. */
+.btn-todomoda:hover {
+    /* Define el color de fondo. */
+    background-color: #e0529a;
+    /* Define el color del texto. */
+    color: #ffffff;
+}
+
+/* Estilos para .etiqueta: las reglas siguientes controlan su apariencia. */
+.etiqueta {
+    /* Define cómo se presenta el elemento. */
+    display: inline-block;
+    /* Define el color de fondo. */
+    background-color: #ffd1e8;
+    /* Define el color del texto. */
+    color: #9e1758;
+    /* Agrega espacio interior. */
+    padding: 3px 8px;
+    /* Redondea las esquinas. */
+    border-radius: 12px;
+    /* Define el tamaño del texto. */
+    font-size: 0.85em;
+    /* Define el grosor de la letra. */
+    font-weight: bold;
+}
+
+/* Estilos para .icono: las reglas siguientes controlan su apariencia. */
+.icono {
+    /* Limita el ancho máximo. */
+    max-width: 110px;
+    /* Limita la altura máxima. */
+    max-height: 110px;
+    /* Redondea las esquinas. */
+    border-radius: 10px;
+}

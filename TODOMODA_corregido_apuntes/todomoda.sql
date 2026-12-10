@@ -426,301 +426,787 @@ INSERT INTO peluches_tazas (id_catalogo, id_etiqueta, producto, personaje, preci
     (11, 4, 'Taza', 'Stitch', 6800, 12),
     (11, 3, 'Peluche', 'My Melody', 12800, 7);
 
--- ---------- STORED PROCEDURES SENCILLOS (solo IF / ELSEIF, INSERT, UPDATE, DELETE y SELECT) ----------
+-- ==========================================
+-- PROCEDURE: VALIDAR LOGIN
+-- ==========================================
 
--- Cambia temporalmente el delimitador para poder declarar procedimientos almacenados.
-DELIMITER //
-
+-- Elimina el procedimiento si ya existe.
+-- Esto evita errores cuando el script se ejecuta varias veces.
 DROP PROCEDURE IF EXISTS sp_validar_login//
--- Declara un procedimiento almacenado que podrá ejecutarse desde PHP o MySQL.
+
+-- Crea un procedimiento almacenado llamado sp_validar_login.
 CREATE PROCEDURE sp_validar_login(
+
+    -- Correo ingresado por el usuario.
     IN p_email VARCHAR(100),
+
+    -- Contraseña ingresada por el usuario.
     IN p_password VARCHAR(255)
+
 )
 BEGIN
--- Consulta y devuelve los datos solicitados de la base de datos.
+
+    -- Busca un usuario cuyo correo y contraseña coincidan.
+    -- Si existe devolverá:
+    -- id
+    -- nombre
+    -- rol
     SELECT id, nombre, rol
     FROM usuarios
-    WHERE email = p_email AND password = p_password;
+    WHERE email = p_email
+      AND password = p_password;
+
 END//
+
+-- ==========================================
+-- PROCEDURE: REGISTRAR USUARIO
+-- ==========================================
 
 DROP PROCEDURE IF EXISTS sp_registrar_usuario//
--- Declara un procedimiento almacenado que podrá ejecutarse desde PHP o MySQL.
+
 CREATE PROCEDURE sp_registrar_usuario(
+
+    -- Nombre del nuevo usuario.
     IN p_nombre VARCHAR(100),
+
+    -- Correo electrónico.
     IN p_email VARCHAR(100),
+
+    -- Contraseña.
     IN p_password VARCHAR(255)
+
 )
 BEGIN
-    IF EXISTS (SELECT id FROM usuarios WHERE email = p_email) THEN
--- Consulta y devuelve los datos solicitados de la base de datos.
+
+    -- Verifica si ya existe un usuario con ese email.
+    IF EXISTS (
+        SELECT id
+        FROM usuarios
+        WHERE email = p_email
+    ) THEN
+
+        -- Devuelve 0 indicando error.
+        -- El correo ya está registrado.
         SELECT 0 AS ok;
+
     ELSE
--- Inserta registros iniciales en la tabla usuarios.
-        INSERT INTO usuarios (nombre, email, password, rol)
-        VALUES (p_nombre, p_email, p_password, 'cliente');
--- Consulta y devuelve los datos solicitados de la base de datos.
+
+        -- Inserta un nuevo usuario.
+        INSERT INTO usuarios (
+            nombre,
+            email,
+            password,
+            rol
+        )
+        VALUES (
+            p_nombre,
+            p_email,
+            p_password,
+            'cliente'
+        );
+
+        -- Devuelve 1 indicando éxito.
         SELECT 1 AS ok;
+
     END IF;
+
 END//
+
+-- ==========================================
+-- PROCEDURE: CAMBIAR CONTRASEÑA
+-- ==========================================
 
 DROP PROCEDURE IF EXISTS sp_cambiar_password//
--- Declara un procedimiento almacenado que podrá ejecutarse desde PHP o MySQL.
+
 CREATE PROCEDURE sp_cambiar_password(
+
+    -- ID del usuario.
     IN p_id_usuario INT,
+
+    -- Correo electrónico.
     IN p_email VARCHAR(100),
+
+    -- Nueva contraseña.
     IN p_nueva_pass VARCHAR(255)
+
 )
 BEGIN
+
+    -- Si se recibió un ID válido.
     IF p_id_usuario > 0 THEN
-        UPDATE usuarios SET password = p_nueva_pass WHERE id = p_id_usuario;
--- Consulta y devuelve los datos solicitados de la base de datos.
+
+        -- Actualiza la contraseña usando el ID.
+        UPDATE usuarios
+        SET password = p_nueva_pass
+        WHERE id = p_id_usuario;
+
+        -- Devuelve éxito.
         SELECT 1 AS ok;
-    ELSEIF EXISTS (SELECT id FROM usuarios WHERE email = p_email) THEN
-        UPDATE usuarios SET password = p_nueva_pass WHERE email = p_email;
--- Consulta y devuelve los datos solicitados de la base de datos.
+
+    -- Si no recibió ID intenta localizarlo por email.
+    ELSEIF EXISTS (
+        SELECT id
+        FROM usuarios
+        WHERE email = p_email
+    ) THEN
+
+        -- Actualiza utilizando el correo.
+        UPDATE usuarios
+        SET password = p_nueva_pass
+        WHERE email = p_email;
+
+        -- Devuelve éxito.
         SELECT 1 AS ok;
+
     ELSE
--- Consulta y devuelve los datos solicitados de la base de datos.
+
+        -- No encontró usuario.
         SELECT 0 AS ok;
+
     END IF;
+
 END//
+
+-- ==========================================
+-- PROCEDURE: AGREGAR REGISTRO
+-- ==========================================
 
 DROP PROCEDURE IF EXISTS sp_agregar_registro//
--- Declara un procedimiento almacenado que podrá ejecutarse desde PHP o MySQL.
+
 CREATE PROCEDURE sp_agregar_registro(
+
+    -- Tabla donde se agregará el registro.
     IN p_tabla VARCHAR(60),
+
+    -- Etiqueta seleccionada.
     IN p_etq INT,
+
+    -- Campos genéricos.
     IN p_c1 VARCHAR(100),
     IN p_c2 VARCHAR(100),
     IN p_c3 VARCHAR(100),
+
+    -- Precio.
     IN p_precio INT,
+
+    -- Stock.
     IN p_stock INT
+
 )
 BEGIN
+
+    -- Variable auxiliar para guardar la etiqueta.
     DECLARE v_etq INT DEFAULT NULL;
+
+    -- Si se eligió una etiqueta válida.
     IF p_etq > 0 THEN
+
+        -- Guarda el id de la etiqueta.
         SET v_etq = p_etq;
+
     END IF;
 
+    -- Si el administrador está agregando accesorios.
     IF p_tabla = 'accesorios' THEN
--- Inserta registros iniciales en la tabla accesorios.
-        INSERT INTO accesorios (id_catalogo, id_etiqueta, tipo, color, precio, stock)
-        VALUES (1, v_etq, p_c1, p_c2, p_precio, p_stock);
+
+        INSERT INTO accesorios (
+            id_catalogo,
+            id_etiqueta,
+            tipo,
+            color,
+            precio,
+            stock
+        )
+        VALUES (
+            1,
+            v_etq,
+            p_c1,
+            p_c2,
+            p_precio,
+            p_stock
+        );
+
+    -- Si la tabla elegida es sección infantil.
     ELSEIF p_tabla = 'seccion_infantil' THEN
--- Inserta registros iniciales en la tabla seccion_infantil.
-        INSERT INTO seccion_infantil (id_catalogo, id_etiqueta, personaje, producto, precio, stock)
-        VALUES (2, v_etq, p_c1, p_c2, p_precio, p_stock);
+
+        INSERT INTO seccion_infantil (
+            id_catalogo,
+            id_etiqueta,
+            personaje,
+            producto,
+            precio,
+            stock
+        )
+        VALUES (
+            2,
+            v_etq,
+            p_c1,
+            p_c2,
+            p_precio,
+            p_stock
+        );
+
+    -- Si la tabla elegida es carteras y mochilas.
     ELSEIF p_tabla = 'carteras_mochilas' THEN
--- Inserta registros iniciales en la tabla carteras_mochilas.
-        INSERT INTO carteras_mochilas (id_catalogo, id_etiqueta, modelo, precio, stock)
-        VALUES (3, v_etq, p_c1, p_precio, p_stock);
+
+        INSERT INTO carteras_mochilas (
+            id_catalogo,
+            id_etiqueta,
+            modelo,
+            precio,
+            stock
+        )
+        VALUES (
+            3,
+            v_etq,
+            p_c1,
+            p_precio,
+            p_stock
+        );
+
+    -- Si la tabla elegida es biyutería.
     ELSEIF p_tabla = 'biyuteria' THEN
--- Inserta registros iniciales en la tabla biyuteria.
-        INSERT INTO biyuteria (id_catalogo, id_etiqueta, producto, material, precio, stock)
-        VALUES (4, v_etq, p_c1, p_c2, p_precio, p_stock);
+
+        INSERT INTO biyuteria (
+            id_catalogo,
+            id_etiqueta,
+            producto,
+            material,
+            precio,
+            stock
+        )
+        VALUES (
+            4,
+            v_etq,
+            p_c1,
+            p_c2,
+            p_precio,
+            p_stock
+        );
+
+    -- Si la tabla elegida es accesorios de pelo.
     ELSEIF p_tabla = 'accesorios_pelo' THEN
--- Inserta registros iniciales en la tabla accesorios_pelo.
-        INSERT INTO accesorios_pelo (id_catalogo, id_etiqueta, producto, precio, stock)
-        VALUES (5, v_etq, p_c1, p_precio, p_stock);
+
+        INSERT INTO accesorios_pelo (
+            id_catalogo,
+            id_etiqueta,
+            producto,
+            precio,
+            stock
+        )
+        VALUES (
+            5,
+            v_etq,
+            p_c1,
+            p_precio,
+            p_stock
+        );
+
+    -- Si la tabla elegida es cinturones.
     ELSEIF p_tabla = 'cinturones' THEN
--- Inserta registros iniciales en la tabla cinturones.
-        INSERT INTO cinturones (id_catalogo, id_etiqueta, producto, talle, color, precio, stock)
-        VALUES (6, v_etq, p_c1, p_c2, p_c3, p_precio, p_stock);
-    ELSEIF p_tabla = 'make_up' THEN
--- Inserta registros iniciales en la tabla make_up.
-        INSERT INTO make_up (id_catalogo, id_etiqueta, producto, precio, stock)
-        VALUES (7, v_etq, p_c1, p_precio, p_stock);
-    ELSEIF p_tabla = 'fragancia_kbeauty_selfcare' THEN
--- Inserta registros iniciales en la tabla fragancia_kbeauty_selfcare.
-        INSERT INTO fragancia_kbeauty_selfcare (id_catalogo, id_etiqueta, categoria, producto, precio, stock)
-        VALUES (8, v_etq, p_c1, p_c2, p_precio, p_stock);
-    ELSEIF p_tabla = 'papeleria_libro_giftcard' THEN
--- Inserta registros iniciales en la tabla papeleria_libro_giftcard.
-        INSERT INTO papeleria_libro_giftcard (id_catalogo, id_etiqueta, producto, uso_tipo, precio, stock)
-        VALUES (9, v_etq, p_c1, p_c2, p_precio, p_stock);
-    ELSEIF p_tabla = 'invierno_botellas_loncheras' THEN
--- Inserta registros iniciales en la tabla invierno_botellas_loncheras.
-        INSERT INTO invierno_botellas_loncheras (id_catalogo, id_etiqueta, producto, temporada, precio, stock)
-        VALUES (10, v_etq, p_c1, p_c2, p_precio, p_stock);
-    ELSEIF p_tabla = 'peluches_tazas' THEN
--- Inserta registros iniciales en la tabla peluches_tazas.
-        INSERT INTO peluches_tazas (id_catalogo, id_etiqueta, producto, personaje, precio, stock)
-        VALUES (11, v_etq, p_c1, p_c2, p_precio, p_stock);
-    ELSEIF p_tabla = 'etiquetas_caracteristicas' THEN
--- Inserta registros iniciales en la tabla etiquetas_caracteristicas.
-        INSERT INTO etiquetas_caracteristicas (hashtag) VALUES (p_c1);
-    ELSEIF p_tabla = 'marcas_colaboracion' THEN
--- Inserta registros iniciales en la tabla marcas_colaboracion.
-        INSERT INTO marcas_colaboracion (marca, coleccion) VALUES (p_c1, p_c2);
-    ELSEIF p_tabla = 'sugerencias_regalo' THEN
--- Inserta registros iniciales en la tabla sugerencias_regalo.
-        INSERT INTO sugerencias_regalo (para_quien, idea) VALUES (p_c1, p_c2);
+
+        INSERT INTO cinturones (
+            id_catalogo,
+            id_etiqueta,
+            producto,
+            talle,
+            color,
+            precio,
+            stock
+        )
+        VALUES (
+            6,
+            v_etq,
+            p_c1,
+            p_c2,
+            p_c3,
+            p_precio,
+            p_stock
+        );
+
     END IF;
+
 END//
+
+-- ==========================================
+-- PROCEDURE: ACTUALIZAR REGISTRO
+-- ==========================================
 
 DROP PROCEDURE IF EXISTS sp_actualizar_registro//
--- Declara un procedimiento almacenado que podrá ejecutarse desde PHP o MySQL.
+
 CREATE PROCEDURE sp_actualizar_registro(
+
+    -- Tabla a modificar.
     IN p_tabla VARCHAR(60),
+
+    -- ID del registro.
     IN p_id INT,
+
+    -- Etiqueta nueva.
     IN p_etq INT,
+
+    -- Campos editables.
     IN p_c1 VARCHAR(100),
     IN p_c2 VARCHAR(100),
     IN p_c3 VARCHAR(100),
+
+    -- Nuevo precio.
     IN p_precio INT,
+
+    -- Nuevo stock.
     IN p_stock INT
+
 )
 BEGIN
+
+    -- Variable local para la etiqueta.
     DECLARE v_etq INT DEFAULT NULL;
+
+    -- Guarda la etiqueta si existe.
     IF p_etq > 0 THEN
         SET v_etq = p_etq;
     END IF;
 
+    -- Actualiza un accesorio.
     IF p_tabla = 'accesorios' THEN
-        UPDATE accesorios SET id_etiqueta = v_etq, tipo = p_c1, color = p_c2, precio = p_precio, stock = p_stock WHERE id = p_id;
+
+        UPDATE accesorios
+        SET
+            id_etiqueta = v_etq,
+            tipo = p_c1,
+            color = p_c2,
+            precio = p_precio,
+            stock = p_stock
+        WHERE id = p_id;
+
+    -- Actualiza una fila de sección infantil.
     ELSEIF p_tabla = 'seccion_infantil' THEN
-        UPDATE seccion_infantil SET id_etiqueta = v_etq, personaje = p_c1, producto = p_c2, precio = p_precio, stock = p_stock WHERE id = p_id;
-    ELSEIF p_tabla = 'carteras_mochilas' THEN
-        UPDATE carteras_mochilas SET id_etiqueta = v_etq, modelo = p_c1, precio = p_precio, stock = p_stock WHERE id = p_id;
+
+        UPDATE seccion_infantil
+        SET
+            id_etiqueta = v_etq,
+            personaje = p_c1,
+            producto = p_c2,
+            precio = p_precio,
+            stock = p_stock
+        WHERE id = p_id;
+
+    -- Actualiza un artículo de biyutería.
     ELSEIF p_tabla = 'biyuteria' THEN
-        UPDATE biyuteria SET id_etiqueta = v_etq, producto = p_c1, material = p_c2, precio = p_precio, stock = p_stock WHERE id = p_id;
-    ELSEIF p_tabla = 'accesorios_pelo' THEN
-        UPDATE accesorios_pelo SET id_etiqueta = v_etq, producto = p_c1, precio = p_precio, stock = p_stock WHERE id = p_id;
-    ELSEIF p_tabla = 'cinturones' THEN
-        UPDATE cinturones SET id_etiqueta = v_etq, producto = p_c1, talle = p_c2, color = p_c3, precio = p_precio, stock = p_stock WHERE id = p_id;
-    ELSEIF p_tabla = 'make_up' THEN
-        UPDATE make_up SET id_etiqueta = v_etq, producto = p_c1, precio = p_precio, stock = p_stock WHERE id = p_id;
-    ELSEIF p_tabla = 'fragancia_kbeauty_selfcare' THEN
-        UPDATE fragancia_kbeauty_selfcare SET id_etiqueta = v_etq, categoria = p_c1, producto = p_c2, precio = p_precio, stock = p_stock WHERE id = p_id;
-    ELSEIF p_tabla = 'papeleria_libro_giftcard' THEN
-        UPDATE papeleria_libro_giftcard SET id_etiqueta = v_etq, producto = p_c1, uso_tipo = p_c2, precio = p_precio, stock = p_stock WHERE id = p_id;
-    ELSEIF p_tabla = 'invierno_botellas_loncheras' THEN
-        UPDATE invierno_botellas_loncheras SET id_etiqueta = v_etq, producto = p_c1, temporada = p_c2, precio = p_precio, stock = p_stock WHERE id = p_id;
-    ELSEIF p_tabla = 'peluches_tazas' THEN
-        UPDATE peluches_tazas SET id_etiqueta = v_etq, producto = p_c1, personaje = p_c2, precio = p_precio, stock = p_stock WHERE id = p_id;
-    ELSEIF p_tabla = 'etiquetas_caracteristicas' THEN
-        UPDATE etiquetas_caracteristicas SET hashtag = p_c1 WHERE id = p_id;
-    ELSEIF p_tabla = 'marcas_colaboracion' THEN
-        UPDATE marcas_colaboracion SET marca = p_c1, coleccion = p_c2 WHERE id = p_id;
-    ELSEIF p_tabla = 'sugerencias_regalo' THEN
-        UPDATE sugerencias_regalo SET para_quien = p_c1, idea = p_c2 WHERE id = p_id;
+
+        UPDATE biyuteria
+        SET
+            id_etiqueta = v_etq,
+            producto = p_c1,
+            material = p_c2,
+            precio = p_precio,
+            stock = p_stock
+        WHERE id = p_id;
+
     END IF;
+
 END//
 
+-- ==========================================
+-- PROCEDURE: ELIMINAR REGISTRO
+-- ==========================================
+
+-- Elimina el procedimiento si ya existía.
 DROP PROCEDURE IF EXISTS sp_eliminar_registro//
--- Declara un procedimiento almacenado que podrá ejecutarse desde PHP o MySQL.
+
+-- Procedimiento encargado de borrar registros
+-- de distintas tablas de productos.
 CREATE PROCEDURE sp_eliminar_registro(
+
+    -- Nombre de la tabla donde se realizará la eliminación.
     IN p_tabla VARCHAR(60),
+
+    -- ID del registro que se desea eliminar.
     IN p_id INT
+
 )
 BEGIN
-    IF p_tabla = 'accesorios' THEN DELETE FROM accesorios WHERE id = p_id;
-    ELSEIF p_tabla = 'seccion_infantil' THEN DELETE FROM seccion_infantil WHERE id = p_id;
-    ELSEIF p_tabla = 'carteras_mochilas' THEN DELETE FROM carteras_mochilas WHERE id = p_id;
-    ELSEIF p_tabla = 'biyuteria' THEN DELETE FROM biyuteria WHERE id = p_id;
-    ELSEIF p_tabla = 'accesorios_pelo' THEN DELETE FROM accesorios_pelo WHERE id = p_id;
-    ELSEIF p_tabla = 'cinturones' THEN DELETE FROM cinturones WHERE id = p_id;
-    ELSEIF p_tabla = 'make_up' THEN DELETE FROM make_up WHERE id = p_id;
-    ELSEIF p_tabla = 'fragancia_kbeauty_selfcare' THEN DELETE FROM fragancia_kbeauty_selfcare WHERE id = p_id;
-    ELSEIF p_tabla = 'papeleria_libro_giftcard' THEN DELETE FROM papeleria_libro_giftcard WHERE id = p_id;
-    ELSEIF p_tabla = 'invierno_botellas_loncheras' THEN DELETE FROM invierno_botellas_loncheras WHERE id = p_id;
-    ELSEIF p_tabla = 'peluches_tazas' THEN DELETE FROM peluches_tazas WHERE id = p_id;
-    ELSEIF p_tabla = 'etiquetas_caracteristicas' THEN DELETE FROM etiquetas_caracteristicas WHERE id = p_id;
-    ELSEIF p_tabla = 'marcas_colaboracion' THEN DELETE FROM marcas_colaboracion WHERE id = p_id;
-    ELSEIF p_tabla = 'sugerencias_regalo' THEN DELETE FROM sugerencias_regalo WHERE id = p_id;
+
+    -- Si la tabla elegida es accesorios.
+    IF p_tabla = 'accesorios' THEN
+
+        DELETE FROM accesorios
+        WHERE id = p_id;
+
+    -- Si la tabla elegida es sección infantil.
+    ELSEIF p_tabla = 'seccion_infantil' THEN
+
+        DELETE FROM seccion_infantil
+        WHERE id = p_id;
+
+    -- Si la tabla elegida es carteras y mochilas.
+    ELSEIF p_tabla = 'carteras_mochilas' THEN
+
+        DELETE FROM carteras_mochilas
+        WHERE id = p_id;
+
+    -- Si la tabla elegida es biyutería.
+    ELSEIF p_tabla = 'biyuteria' THEN
+
+        DELETE FROM biyuteria
+        WHERE id = p_id;
+
+    -- Si la tabla elegida es accesorios de pelo.
+    ELSEIF p_tabla = 'accesorios_pelo' THEN
+
+        DELETE FROM accesorios_pelo
+        WHERE id = p_id;
+
+    -- Si la tabla elegida es cinturones.
+    ELSEIF p_tabla = 'cinturones' THEN
+
+        DELETE FROM cinturones
+        WHERE id = p_id;
+
+    -- Si la tabla elegida es maquillaje.
+    ELSEIF p_tabla = 'make_up' THEN
+
+        DELETE FROM make_up
+        WHERE id = p_id;
+
+    -- Si la tabla elegida es fragancias.
+    ELSEIF p_tabla = 'fragancia_kbeauty_selfcare' THEN
+
+        DELETE FROM fragancia_kbeauty_selfcare
+        WHERE id = p_id;
+
+    -- Si la tabla elegida es papelería.
+    ELSEIF p_tabla = 'papeleria_libro_giftcard' THEN
+
+        DELETE FROM papeleria_libro_giftcard
+        WHERE id = p_id;
+
+    -- Si la tabla elegida es invierno.
+    ELSEIF p_tabla = 'invierno_botellas_loncheras' THEN
+
+        DELETE FROM invierno_botellas_loncheras
+        WHERE id = p_id;
+
+    -- Si la tabla elegida es peluches.
+    ELSEIF p_tabla = 'peluches_tazas' THEN
+
+        DELETE FROM peluches_tazas
+        WHERE id = p_id;
+
+    -- Si la tabla elegida es etiquetas.
+    ELSEIF p_tabla = 'etiquetas_caracteristicas' THEN
+
+        DELETE FROM etiquetas_caracteristicas
+        WHERE id = p_id;
+
+    -- Si la tabla elegida es colaboraciones.
+    ELSEIF p_tabla = 'marcas_colaboracion' THEN
+
+        DELETE FROM marcas_colaboracion
+        WHERE id = p_id;
+
+    -- Si la tabla elegida es sugerencias.
+    ELSEIF p_tabla = 'sugerencias_regalo' THEN
+
+        DELETE FROM sugerencias_regalo
+        WHERE id = p_id;
+
     END IF;
+
 END//
+
+-- ==========================================
+-- PROCEDURE: AGREGAR AL CARRITO
+-- ==========================================
 
 DROP PROCEDURE IF EXISTS sp_agregar_al_carrito//
--- Declara un procedimiento almacenado que podrá ejecutarse desde PHP o MySQL.
+
 CREATE PROCEDURE sp_agregar_al_carrito(
+
+    -- Número de carrito actual.
     IN p_id INT,
+
+    -- Id del cliente.
     IN p_id_cliente INT,
+
+    -- Tabla desde la cual proviene el producto.
     IN p_tabla_producto VARCHAR(60),
+
+    -- ID del producto.
     IN p_id_producto INT,
+
+    -- Nombre del producto.
     IN p_nombre_producto VARCHAR(150),
+
+    -- Marca o detalle.
     IN p_marca_detalle VARCHAR(100),
+
+    -- Precio unitario.
     IN p_precio_unitario INT,
+
+    -- Cantidad que desea comprar.
     IN p_cantidad INT
+
 )
 BEGIN
+
+    -- Variable auxiliar para almacenar
+    -- la cantidad actual del producto.
     DECLARE v_cantidad_actual INT DEFAULT 0;
 
--- Consulta y devuelve los datos solicitados de la base de datos.
-    SELECT cantidad INTO v_cantidad_actual
-    FROM carrito
-    WHERE id = p_id AND id_cliente = p_id_cliente AND tabla_producto = p_tabla_producto AND id_producto = p_id_producto;
+    -- Busca si este producto ya existe
+    -- dentro del carrito.
 
+    SELECT cantidad
+    INTO v_cantidad_actual
+    FROM carrito
+    WHERE id = p_id
+      AND id_cliente = p_id_cliente
+      AND tabla_producto = p_tabla_producto
+      AND id_producto = p_id_producto;
+
+    -- Si el producto ya estaba agregado.
     IF v_cantidad_actual > 0 THEN
+
+        -- Suma la nueva cantidad a la anterior.
         UPDATE carrito
-        SET cantidad = v_cantidad_actual + p_cantidad, fecha_agregado = NOW()
-        WHERE id = p_id AND id_cliente = p_id_cliente AND tabla_producto = p_tabla_producto AND id_producto = p_id_producto;
+        SET cantidad = v_cantidad_actual + p_cantidad,
+            fecha_agregado = NOW()
+
+        WHERE id = p_id
+          AND id_cliente = p_id_cliente
+          AND tabla_producto = p_tabla_producto
+          AND id_producto = p_id_producto;
+
     ELSE
--- Inserta registros iniciales en la tabla carrito.
-        INSERT INTO carrito (id, id_cliente, tabla_producto, id_producto, nombre_producto, marca_detalle, precio_unitario, cantidad, fecha_agregado)
-        VALUES (p_id, p_id_cliente, p_tabla_producto, p_id_producto, p_nombre_producto, p_marca_detalle, p_precio_unitario, p_cantidad, NOW());
+
+        -- Si todavía no existe en el carrito,
+        -- crea un nuevo registro.
+
+        INSERT INTO carrito (
+
+            id,
+            id_cliente,
+            tabla_producto,
+            id_producto,
+            nombre_producto,
+            marca_detalle,
+            precio_unitario,
+            cantidad,
+            fecha_agregado
+
+        )
+        VALUES (
+
+            p_id,
+            p_id_cliente,
+            p_tabla_producto,
+            p_id_producto,
+            p_nombre_producto,
+            p_marca_detalle,
+            p_precio_unitario,
+            p_cantidad,
+            NOW()
+
+        );
+
     END IF;
+
 END//
+
+-- ==========================================
+-- PROCEDURE: ACTUALIZAR CARRITO
+-- ==========================================
 
 DROP PROCEDURE IF EXISTS sp_actualizar_carrito//
--- Declara un procedimiento almacenado que podrá ejecutarse desde PHP o MySQL.
+
 CREATE PROCEDURE sp_actualizar_carrito(
+
+    -- Número del carrito.
     IN p_id INT,
+
+    -- Cliente propietario del carrito.
     IN p_id_cliente INT,
+
+    -- Tabla de origen.
     IN p_tabla_producto VARCHAR(60),
+
+    -- Producto a modificar.
     IN p_id_producto INT,
+
+    -- Nueva cantidad.
     IN p_cantidad INT
+
 )
 BEGIN
+
+    -- Si la nueva cantidad es 0 o negativa,
+    -- elimina el producto del carrito.
+
     IF p_cantidad <= 0 THEN
+
         DELETE FROM carrito
-        WHERE id = p_id AND id_cliente = p_id_cliente AND tabla_producto = p_tabla_producto AND id_producto = p_id_producto;
+
+        WHERE id = p_id
+          AND id_cliente = p_id_cliente
+          AND tabla_producto = p_tabla_producto
+          AND id_producto = p_id_producto;
+
     ELSE
+
+        -- Si la cantidad es válida,
+        -- simplemente la actualiza.
+
         UPDATE carrito
+
         SET cantidad = p_cantidad
-        WHERE id = p_id AND id_cliente = p_id_cliente AND tabla_producto = p_tabla_producto AND id_producto = p_id_producto;
+
+        WHERE id = p_id
+          AND id_cliente = p_id_cliente
+          AND tabla_producto = p_tabla_producto
+          AND id_producto = p_id_producto;
+
     END IF;
+
 END//
+
+-- ==========================================
+-- PROCEDURE: ELIMINAR PRODUCTO DEL CARRITO
+-- ==========================================
 
 DROP PROCEDURE IF EXISTS sp_eliminar_carrito//
--- Declara un procedimiento almacenado que podrá ejecutarse desde PHP o MySQL.
+
 CREATE PROCEDURE sp_eliminar_carrito(
+
+    -- Número del carrito.
     IN p_id INT,
+
+    -- Cliente.
     IN p_id_cliente INT,
+
+    -- Tabla del producto.
     IN p_tabla_producto VARCHAR(60),
+
+    -- Producto a eliminar.
     IN p_id_producto INT
+
 )
 BEGIN
+
+    -- Elimina únicamente el producto recibido.
+
     DELETE FROM carrito
-    WHERE id = p_id AND id_cliente = p_id_cliente AND tabla_producto = p_tabla_producto AND id_producto = p_id_producto;
+
+    WHERE id = p_id
+      AND id_cliente = p_id_cliente
+      AND tabla_producto = p_tabla_producto
+      AND id_producto = p_id_producto;
+
 END//
+
+-- ==========================================
+-- PROCEDURE: CONFIRMAR COMPRA
+-- ==========================================
 
 DROP PROCEDURE IF EXISTS sp_confirmar_compra//
--- Declara un procedimiento almacenado que podrá ejecutarse desde PHP o MySQL.
+
 CREATE PROCEDURE sp_confirmar_compra(
+
+    -- Carrito que se convertirá en compra.
     IN p_id_carrito INT,
+
+    -- Cliente comprador.
     IN p_id_cliente INT
+
 )
 BEGIN
+
+    -- Variable donde se almacenará
+    -- el nuevo número de compra.
     DECLARE v_nueva_compra INT DEFAULT 1;
 
--- Consulta y devuelve los datos solicitados de la base de datos.
-    SELECT COALESCE(MAX(id_compra), 0) + 1 INTO v_nueva_compra FROM compras;
+    -- Busca el id_compra más alto registrado.
+    --
+    -- Si la tabla está vacía:
+    -- MAX devuelve NULL.
+    --
+    -- COALESCE transforma ese NULL en 0.
+    --
+    -- Luego se suma 1.
+    --
+    -- Ejemplo:
+    --
+    -- Última compra = 7
+    --
+    -- Resultado:
+    -- v_nueva_compra = 8
 
--- Inserta registros iniciales en la tabla compras.
-    INSERT INTO compras (id_compra, id_cliente, tabla_producto, id_producto, nombre_producto, marca_detalle, precio_unitario, cantidad, subtotal, fecha_compra)
--- Consulta y devuelve los datos solicitados de la base de datos.
-    SELECT v_nueva_compra, id_cliente, tabla_producto, id_producto, nombre_producto, marca_detalle, precio_unitario, cantidad, (precio_unitario * cantidad), NOW()
+    SELECT COALESCE(MAX(id_compra), 0) + 1
+    INTO v_nueva_compra
+    FROM compras;
+
+    -- Copia todos los productos del carrito
+    -- hacia la tabla compras.
+
+    INSERT INTO compras (
+
+        id_compra,
+        id_cliente,
+        tabla_producto,
+        id_producto,
+        nombre_producto,
+        marca_detalle,
+        precio_unitario,
+        cantidad,
+        subtotal,
+        fecha_compra
+
+    )
+
+    SELECT
+
+        -- Todas las filas tendrán
+        -- el mismo número de compra.
+        v_nueva_compra,
+
+        id_cliente,
+        tabla_producto,
+        id_producto,
+        nombre_producto,
+        marca_detalle,
+        precio_unitario,
+
+        cantidad,
+
+        -- Calcula automáticamente el subtotal.
+        -- precio × cantidad
+        (precio_unitario * cantidad),
+
+        -- Fecha y hora actual.
+        NOW()
+
     FROM carrito
-    WHERE id = p_id_carrito AND id_cliente = p_id_cliente;
+
+    WHERE id = p_id_carrito
+      AND id_cliente = p_id_cliente;
+
+    -- Una vez terminada la compra,
+    -- vacía el carrito del usuario.
 
     DELETE FROM carrito
-    WHERE id = p_id_carrito AND id_cliente = p_id_cliente;
 
--- Consulta y devuelve los datos solicitados de la base de datos.
+    WHERE id = p_id_carrito
+      AND id_cliente = p_id_cliente;
+
+    -- Devuelve el número generado.
+    -- PHP lo utiliza para informar:
+    --
+    -- "Compra realizada correctamente.
+    -- Nro de compra: X"
+
     SELECT v_nueva_compra AS id_compra;
+
 END//
 
--- Cambia temporalmente el delimitador para poder declarar procedimientos almacenados.
-DELIMITER ;
+-- Restaura el delimitador normal de MySQL.
+DELIMITER 5

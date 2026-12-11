@@ -1,0 +1,13 @@
+TODOMODA - estructura del proyecto
+
+  (raíz)            páginas que se abren en el navegador (index, login, carrito, ...)
+  logica/           código PHP que trabaja por detrás: conexión, sesión, menú, acciones
+  estilo/           todomoda.css
+  subcategorias/    las 11 páginas de productos
+  base_de_datos/    todomoda.sql (importar en phpMyAdmin) y consultas_basicas.sql
+  img/              tus imágenes (copiá aquí tu carpeta img)
+
+Cada página define primero  $raiz  : la ruta para llegar a la carpeta principal
+  ""    en las páginas de la raíz
+  "../" en subcategorias/ y logica/
+Así los include, enlaces y formularios funcionan desde cualquier carpeta.

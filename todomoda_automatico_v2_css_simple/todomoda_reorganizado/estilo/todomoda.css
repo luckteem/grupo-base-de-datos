@@ -1,0 +1,56 @@
+/* ESTILO GENERAL */
+body {
+    background-color: #ffe6f2;
+    font-family: Arial, sans-serif;
+    color: #333333;
+}
+
+/* MENU Y PIE DE PAGINA */
+.navbar-todomoda,
+.footer-todomoda {
+    background-color: #ff69b4;
+    color: white;
+}
+
+.navbar-todomoda .navbar-brand,
+.navbar-todomoda .nav-link {
+    color: white;
+}
+
+/* PORTADA */
+.portada {
+    background-color: #ff99cc;
+}
+
+/* TITULOS */
+.titulo {
+    color: #d63384;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+/* TARJETAS */
+.card-todomoda {
+    background-color: white;
+    border: 1px solid #f7a8ce;
+    border-radius: 10px;
+}
+
+.card-todomoda .card-title {
+    color: #c2186b;
+}
+
+/* BOTONES */
+.btn-todomoda {
+    background-color: #ff69b4;
+    color: white;
+    border: none;
+}
+
+/* ETIQUETAS */
+.etiqueta {
+    background-color: #ffd1e8;
+    color: #9e1758;
+    padding: 5px;
+    border-radius: 5px;
+}

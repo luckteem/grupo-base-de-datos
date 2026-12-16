@@ -36,3 +36,6 @@ include "categoria_generica.php";
 ?>
 
 -- o el código que utilicen las demás categorías.
+-- cambiar el color específico del botón 
+
+<button class="btn-rosa">Comprar</button>

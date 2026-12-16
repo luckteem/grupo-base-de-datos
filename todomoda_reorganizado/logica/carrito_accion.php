@@ -18,8 +18,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             if ($producto) {
                 $precio = (int)$producto["precio"];
-                $nombre = $producto["producto"] ?? ($producto["tipo"] ?? ($producto["modelo"] ?? "Producto"));
-                $detalle = $producto["color"] ?? ($producto["personaje"] ?? ($producto["material"] ?? ($producto["categoria"] ?? ($producto["uso_tipo"] ?? ($producto["temporada"] ?? "TODOMODA")))));
+                $nombre = "Producto";
+                $detalle = "TODOMODA";
+                $camposTexto = [];
+                foreach ($producto as $campo => $valor) {
+                    if (!in_array($campo, ["id", "id_catalogo", "id_etiqueta", "precio", "stock"], true) && $valor !== null && $valor !== "") {
+                        $camposTexto[] = (string)$valor;
+                    }
+                }
+                if (isset($camposTexto[0])) $nombre = $camposTexto[0];
+                if (isset($camposTexto[1])) $detalle = $camposTexto[1];
                 if ($tabla === "cinturones") {
                     $detalle = "Talle " . $producto["talle"] . " - " . $producto["color"];
                 }

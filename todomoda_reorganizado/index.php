@@ -19,12 +19,29 @@ $tarjetas = [
 // Se agregan las subcategorías con su cantidad de productos
 $resultadoCategorias = mysqli_query($con, "SELECT id, subcategoria, archivo FROM catalogo_general ORDER BY id");
 while ($categoria = mysqli_fetch_assoc($resultadoCategorias)) {
-    $nombreTabla = str_replace(".php", "", $categoria["archivo"]);
-    $resultadoProductos = mysqli_query($con, "SELECT COUNT(*) AS cantidad FROM `$nombreTabla`");
-    $cantidadProductos = mysqli_fetch_assoc($resultadoProductos)["cantidad"];
-    $tarjetas["subcategorias/" . $categoria["archivo"]] = [
+    $nombreTabla = preg_replace('/\.php$/i', '', $categoria["archivo"]);
+    $cantidadProductos = "Tabla pendiente";
+    if (preg_match('/^[a-zA-Z0-9_]+$/', $nombreTabla)) {
+        $stmtExiste = mysqli_prepare($con, "SELECT COUNT(*) AS cantidad FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?");
+        mysqli_stmt_bind_param($stmtExiste, "s", $nombreTabla);
+        mysqli_stmt_execute($stmtExiste);
+        $existeTabla = (int)mysqli_fetch_assoc(mysqli_stmt_get_result($stmtExiste))["cantidad"] > 0;
+        if ($existeTabla) {
+            $stmtCampo = mysqli_prepare($con, "SELECT COUNT(*) AS cantidad FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = 'id_catalogo'");
+            mysqli_stmt_bind_param($stmtCampo, "s", $nombreTabla);
+            mysqli_stmt_execute($stmtCampo);
+            $tieneRelacion = (int)mysqli_fetch_assoc(mysqli_stmt_get_result($stmtCampo))["cantidad"] > 0;
+            if ($tieneRelacion) {
+                $resultadoProductos = mysqli_query($con, "SELECT COUNT(*) AS cantidad FROM `$nombreTabla` WHERE id_catalogo = " . (int)$categoria["id"]);
+                if ($resultadoProductos) $cantidadProductos = mysqli_fetch_assoc($resultadoProductos)["cantidad"] . " productos";
+            } else {
+                $cantidadProductos = "Revisar estructura";
+            }
+        }
+    }
+    $tarjetas["subcategorias/categoria.php?id=" . (int)$categoria["id"]] = [
         "titulo" => $categoria["id"] . ". " . $categoria["subcategoria"],
-        "texto" => $cantidadProductos . " productos"
+        "texto" => $cantidadProductos
     ];
 }
 ?>

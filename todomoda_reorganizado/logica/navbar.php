@@ -9,7 +9,6 @@ if ($sesionIniciada) {
     $enlaces = [
         "index.php" => "Inicio",
         "catalogo_general.php" => "Catálogo",
-        "subcategorias/biyuteria.php" => "Biyutería",
         "etiquetas_caracteristicas.php" => "#Hashtags",
         "marcas_colaboracion.php" => "Colaboraciones",
         "sugerencias_regalo.php" => "Regalos",

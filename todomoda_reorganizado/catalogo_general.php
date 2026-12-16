@@ -15,7 +15,7 @@ $resultadoCatalogo = mysqli_query($con, "SELECT id, subcategoria, archivo FROM c
                 <tr>
                     <td><?= $fila["id"] ?></td>
                     <td><?= htmlspecialchars($fila["subcategoria"]) ?></td>
-                    <td><a href="subcategorias/<?= htmlspecialchars($fila["archivo"]) ?>" class="btn btn-sm btn-todomoda">Ver productos &rarr;</a></td>
+                    <td><a href="subcategorias/categoria.php?id=<?= (int)$fila["id"] ?>" class="btn btn-sm btn-todomoda">Ver productos &rarr;</a></td>
                 </tr>
             <?php endwhile; ?>
         </table>

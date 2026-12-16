@@ -39,3 +39,11 @@ include "categoria_generica.php";
 -- cambiar el color específico del botón 
 
 <button class="btn-rosa">Comprar</button>
+
+.btn-rosa {
+    background-color: #ff4da6;  
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+}

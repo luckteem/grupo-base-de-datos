@@ -25,3 +25,14 @@ FROM catalogo_general WHERE archivo = 'perfumes.php';
 
 -- Despues de ejecutar esto, actualizar la pagina de inicio.
 -- La categoria se abre desde el catalogo y muestra sus columnas automaticamente.
+-- Creas un archivo:
+
+--perfumes.php
+-- y dentro pones algo parecido a:
+
+<?php
+$tabla = "perfumes";
+include "categoria_generica.php";
+?>
+
+-- o el código que utilicen las demás categorías.
